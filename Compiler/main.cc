@@ -12,10 +12,10 @@ int main()
 
 	Parser parser;
 	parser.Init();
-	parser.Startup();
+	bool success = parser.Startup();
 
 
 	ErrorPrint();
 
-	return 0;
+	return success ? 0 : 1;
 }

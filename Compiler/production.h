@@ -107,8 +107,8 @@ void subprogram_declaration_head_dec_compound(Item* it)
 	SymTable* ret_to_sym_table = crt_sym_table->prev_sym_table;
 	ret_to_sym_table->offset += crt_sym_table->offset;
 	crt_sym_table = ret_to_sym_table;
+	BackPatch(st.Top()->attr.nextlist, GetNextQuad());
 	GenCode(CodeLine(F_RET, "ret", "", "", ""));
-	it->attr.nextlist = st.s[st.top]->attr.nextlist;
 }
 
 //subprogram_head => T_FUNCTION T_ID M_function  arguments T_COLON standard_type T_SEMICL ;
@@ -177,11 +177,9 @@ void statement_list_st_list_statement(Item* it)
 //statement => variable T_ASS exp_item;
 void statement_var_assign(Item* it)
 {
-	if (!crt_sym_table->IsSymbolDefined(st.s[st.top - 2]->attr.name_addr))
-	{
-		error_vec.push_back(ErrorItem(0xffffffff, "Undefined variable "));
-		fatel_error = true;
-	}
+	const ItemAttribute& target = st.s[st.top - 2]->attr;
+	if (!crt_sym_table->IsSymbolDefined(target.name_addr))
+		error_vec.push_back(ErrorItem(target.line, "Undeclared identifier: " + target.name_addr));
 	GenCode(CodeLine(F_Z_ASS_X, "", st.s[st.top]->attr.name_addr,
 		"", st.s[st.top - 2]->attr.name_addr ));
 }
@@ -202,7 +200,7 @@ void statement_compound_st(Item* it)
 void statement_if_then(Item* it)
 {
 	BackPatch(st.s[st.top - 4]->attr.truelist, st.s[st.top - 2]->attr.quad);
-	it->attr.nextlist = Merge(st.s[st.top - 4]->attr.nextlist, st.s[st.top-1]->attr.nextlist);
+	it->attr.nextlist = Merge(st.s[st.top - 4]->attr.falselist, st.s[st.top-1]->attr.nextlist);
 }
 
 //statement => T_IF bool_exp T_THEN M_quad statement T_ELSE N_IF M_quad statement;
@@ -339,7 +337,8 @@ void bool_exp_false(Item *it)
 //variable => T_ID
 void var_id(Item* it)
 {
-	it->attr.name_addr = st.s[st.top]->attr.name_addr;
+	it->attr.name_addr = st.Top()->attr.name_addr;
+	it->attr.line = st.Top()->attr.line;
 }
 
 //variable => T_ID T_LBRKPAR exp_item T_RBRKPAR ;
@@ -416,7 +415,10 @@ void term_mulop(Item* it)
 
 void factor_id(Item* it)
 {
-	it->attr.name_addr = st.s[st.top]->attr.name_addr;
+	const ItemAttribute& token = st.Top()->attr;
+	it->attr.name_addr = token.name_addr;
+	if (!crt_sym_table->IsSymbolDefined(token.name_addr))
+		error_vec.push_back(ErrorItem(token.line, "Undeclared identifier: " + token.name_addr));
 }
 
 void factor_func_call_param(Item* it)

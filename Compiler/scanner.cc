@@ -37,12 +37,12 @@ char Scanner::MoveForwardGetChar()
 /* Copy buf_[crt_pos_.. forward_pos_]  to token_buf_ */
 void Scanner::DealInt(int int_val)
 {
-	token_vec.push_back(TokenItem(T_INT, int_val));
+	token_vec.push_back(TokenItem(T_INT, int_val, line_number));
 }
 
 void Scanner::DealReal(double real_val)
 {
-	token_vec.push_back(TokenItem(T_REAL, real_val));
+	token_vec.push_back(TokenItem(T_REAL, real_val, line_number));
 }
 
 void Scanner::DealToken(TokenType type)
@@ -51,11 +51,11 @@ void Scanner::DealToken(TokenType type)
 	memset(crt_token_name, 0, sizeof(crt_token_name));
 	if (forward_pos_ - crt_pos_ > 0)
 	{
-		memcpy(crt_token_name, (char*)(buf_ + crt_pos_ + 1), forward_pos_ - crt_pos_);
+		memcpy(crt_token_name, buf_ + (crt_pos_ + 1), forward_pos_ - crt_pos_);
 	}
 	else
 	{
-		memcpy(crt_token_name, (char*)(buf_ + crt_pos_ + 1), kReadBufferSize - 1 - crt_pos_);
+		memcpy(crt_token_name, buf_ + (crt_pos_ + 1), kReadBufferSize - 1 - crt_pos_);
 		memcpy(crt_token_name + kReadBufferSize - 1 - crt_pos_,
 			(char*)(buf_), forward_pos_ + 1);
 	}
@@ -64,7 +64,7 @@ void Scanner::DealToken(TokenType type)
 		int len = strlen(crt_token_name);
 		memcpy(token_name_arr + token_name_arr_tail, crt_token_name, len);
 
-		TokenItem tmp_token_item(type, token_name_arr + token_name_arr_tail);
+		TokenItem tmp_token_item(type, token_name_arr + token_name_arr_tail, line_number);
 		token_vec.push_back(tmp_token_item);
 		
 		token_name_arr_tail += strlen(crt_token_name);
@@ -72,7 +72,7 @@ void Scanner::DealToken(TokenType type)
 	}
 	else
 	{
-		token_vec.push_back(TokenItem(type));
+		token_vec.push_back(TokenItem(type, line_number));
 	}
 	crt_pos_ = forward_pos_;
 }
@@ -85,13 +85,14 @@ void Scanner::MoveBack()
 
 void Scanner::Init()
 {
-	fp_ = fopen("res\\source.txt", "r");
+	fp_ = fopen("res/source.txt", "r");
 	if (fp_ == NULL)
 	{
 		fprintf(stderr, "Error opening source file.\n");
 		exit(-1);
 	}
 
+	ch_ = 0;
 	crt_pos_ = -1;
 	forward_pos_ = -1;
 	l_read_allow_ = r_read_allow_ = true;
@@ -387,12 +388,12 @@ void Scanner::ScanToken()
 			{
 				while (ch_ != '\n')
 				{
-					if (ch_ == '\n')
-						line_number++;
 					ch_ = MoveForwardGetChar();
 					if (ch_ == EOF)
 						break;
 				}			
+				if (ch_ == '\n')
+					++line_number;
 				crt_pos_ = forward_pos_;
 			}
 			else
@@ -434,6 +435,8 @@ void Scanner::ScanToken()
 					ErrorHandle("Comment too long");
 					break;
 				}
+				if (ch_ == '\n')
+					++line_number;
 				ch_ = MoveForwardGetChar();
 				if (ch_ == EOF)
 					break;
@@ -450,7 +453,7 @@ void Scanner::ScanToken()
 
 void Scanner::PrintTokenList()
 {
-	FILE* log_fp = fopen("output\\token.txt", "w");
+	FILE* log_fp = fopen("output/token.txt", "w");
 	std::vector<TokenItem>::iterator it;
 	for (it = token_vec.begin(); it != token_vec.end(); it++)
 	{
