@@ -4,7 +4,7 @@
 #include "global.h"
 
 int GetNextQuad();
-void GenCode(CodeLine& codeLine);
+void GenCode(const CodeLine& codeLine);
 char* GetNewTmp();
 
 BackpatchListItem* MakeList(int i);

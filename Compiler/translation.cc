@@ -10,7 +10,7 @@ int GetNextQuad()
 	return intercode.crt_quad + 1;
 }
 
-void GenCode(CodeLine& codeLine)
+void GenCode(const CodeLine& codeLine)
 {
 	intercode.crt_quad++;
 	intercode.code.push_back(codeLine);
@@ -19,7 +19,7 @@ void GenCode(CodeLine& codeLine)
 char tmp_var_buf[5];
 char* GetNewTmp()
 {
-	char* fmt = "t%d";
+	const char* fmt = "t%d";
 	memset(tmp_var_buf, 0, sizeof(tmp_var_buf));
 	sprintf(tmp_var_buf, fmt, tmp_count);
 	tmp_count++;

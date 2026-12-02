@@ -9,13 +9,14 @@ class Parser
 {
 private:
 	int production_table_[kMaxProductionNum][kMaxProductionRightLen];
+	int production_length_[kMaxProductionNum];
 	int drive_table_[kMaxStateNum][kMaxVarNum];
 
 	void FillProductionTable();
 	void FillDriveTable();
 public:
 	void Init();
-	void Startup();
+	bool Startup();
 	void Close();
 };
 

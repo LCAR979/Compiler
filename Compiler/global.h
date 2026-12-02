@@ -1,12 +1,13 @@
 #ifndef __GLOBAL_H__
 #define __GLOBAL_H__
 
-using namespace std;
-
 #include <stdlib.h>
+#include <cstring>
 #include <vector>
 #include <map>
 #include <string>
+
+using namespace std;
 
 #include "general_stack.h"
 
@@ -59,7 +60,7 @@ typedef enum TokenType
 	V_start,
 }TokenType;
 
-static char* word_list[] = {
+static const char* word_list[] = {
 	"and", "array", "begin", "case", "const", "div", "do", "downto", "else",
 	"end", "file", "for", "function", "goto", "if", "in", "label",
 	"mod", "nil", "not", "of", "or", "packed", "procedure", "program",
@@ -100,8 +101,8 @@ typedef enum ParserStateType
 typedef struct _ErrorItem
 {
 	int line;
-	char* description;
-	_ErrorItem(int _line, char* _description)
+	string description;
+	_ErrorItem(int _line, const string& _description)
 	{
 		line = _line;
 		description = _description;
@@ -110,6 +111,7 @@ typedef struct _ErrorItem
 
 typedef struct _TokenItem
 {
+	int line;
 	TokenType type;
 	typedef union _TokenValue
 	{
@@ -120,25 +122,29 @@ typedef struct _TokenItem
 
 	TokenVlaue val;
 
-	_TokenItem(){}
-	_TokenItem(TokenType _type)
+	_TokenItem(){ line = 0; }
+	_TokenItem(TokenType _type, int _line)
 	{
 		type = _type;
+		line = _line;
 		val.name_addr = NULL;
 	}
-	_TokenItem(TokenType _type, char* _name_addr)
+	_TokenItem(TokenType _type, char* _name_addr, int _line)
 	{
 		type = _type;
+		line = _line;
 		val.name_addr = _name_addr;
 	}
-	_TokenItem(TokenType _type, int _int_val)
+	_TokenItem(TokenType _type, int _int_val, int _line)
 	{
 		type = _type;
+		line = _line;
 		val.int_val = _int_val;
 	}
-	_TokenItem(TokenType _type, double _real_val)
+	_TokenItem(TokenType _type, double _real_val, int _line)
 	{
 		type = _type;
+		line = _line;
 		val.real_val = _real_val;
 	}
 }TokenItem;
@@ -156,7 +162,7 @@ typedef enum _SymType
 
 typedef struct _ItemAttribute
 {
-	int addr;		//addr(offset in symbol table)
+	int line;
 
 	TokenType token_type;
 	SymType type;
@@ -173,8 +179,9 @@ typedef struct _ItemAttribute
 	BackpatchListItem* falselist;
 	BackpatchListItem* nextlist;
 	BackpatchListItem* title;
-	struct _ItemAttribute()
+	_ItemAttribute()
 	{
+		line = 0;
 		name_addr = string("**");
 		truelist = falselist = nextlist = NULL;
 		idn_vec.clear();
@@ -188,7 +195,7 @@ typedef struct _Item
 {
 	int state;
 	ItemAttribute attr;
-	struct _Item()
+	_Item()
 	{
 		attr.name_addr = "**";
 		attr.truelist = attr.falselist = attr.nextlist = NULL;
@@ -273,11 +280,11 @@ int GetArrayLen(T& arr)
 	return sizeof(arr) / sizeof(arr[0]);
 }
 
-void ErrorHandle(char* _msg);
+void ErrorHandle(const char* _msg);
 
 void ErrorPrint();
 
-char* GetLiteral(int index);
+const char* GetLiteral(int index);
 
 char* IntToStr(int i);
 char* RealToStr(double i);
@@ -286,7 +293,6 @@ void PrintIntercode();
 void PrintSymTable();
 
 extern int line_number;
-extern bool fatel_error;
 extern int tmp_count;
 
 extern map<std::string, int> keyword_table;

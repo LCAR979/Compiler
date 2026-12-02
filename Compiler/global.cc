@@ -6,7 +6,6 @@
 #include "translation.h"
 
 int line_number = 0;
-bool fatel_error = false;
 int tmp_count = 0;
 
 std::map<std::string, int> keyword_table;
@@ -20,7 +19,7 @@ GeneralStack<Item*> st;
 
 Code intercode;
 
-void ErrorHandle(char* err_msg)
+void ErrorHandle(const char* err_msg)
 {
 	error_vec.push_back(ErrorItem(line_number, err_msg));
 }
@@ -28,12 +27,12 @@ void ErrorHandle(char* err_msg)
 void ErrorPrint()
 {
 	int error_count = 0;
-	FILE* error_fp = fopen("output\\error.txt", "w");
+	FILE* error_fp = fopen("output/error.txt", "w");
 	std::vector<ErrorItem>::iterator it;
 	for (it = error_vec.begin(); it != error_vec.end(); it++)
 	{
-		printf("Line %d, %s\n", it->line, it->description);
-		fprintf(error_fp, "Line %d, %s\n", it->line, it->description);
+		printf("Line %d, %s\n", it->line, it->description.c_str());
+		fprintf(error_fp, "Line %d, %s\n", it->line, it->description.c_str());
 		error_count++;
 	}
 
@@ -46,7 +45,7 @@ void ErrorPrint()
 	fclose(error_fp);
 }
 
-char* GetLiteral(int index)
+const char* GetLiteral(int index)
 {
 	return word_list[index];
 }
@@ -55,7 +54,7 @@ char tmp_int_buf[INTER_CODE_OP_LEN];
 char* IntToStr(int i)
 {
 	memset(tmp_int_buf, 0, sizeof(tmp_int_buf));
-	char *format = "%d";
+	const char *format = "%d";
 	sprintf(tmp_int_buf, format, i);
 	return tmp_int_buf;
 }
@@ -64,14 +63,14 @@ char tmp_real_buf[INTER_CODE_OP_LEN*2];
 char* RealToStr(double i)
 {
 	memset(tmp_real_buf, 0, sizeof(tmp_real_buf));
-	char *format = "%d";
+	const char *format = "%d";
 	sprintf(tmp_real_buf, format, i);
 	return tmp_real_buf;
 }
 
 void PrintIntercode()
 {
-	FILE *fp = fopen("output\\intercode.txt", "w");
+	FILE *fp = fopen("output/intercode.txt", "w");
 	std::vector<CodeLine>::iterator it;
 	int line_count = 0;
 	for (it = intercode.code.begin(); it != intercode.code.end(); it++)
@@ -122,7 +121,7 @@ void PrintIntercode()
 	fclose(fp);
 }
 
- extern Production production[] =
+ Production production[] =
  {
 	 { 0, "start -> program ", start_program },
 	 { 1, "program -> T_PROGRAM T_ID T_LPAR identifier_list T_RPAR T_SEMICL   declarations M_quad   subprogram_declarations M_quad   compound_statement T_DOT M_quad", program },
@@ -206,7 +205,7 @@ void PrintIntercode()
 
  void PrintSymTable()
  {
-	 FILE* fp = fopen("output\\symbol_table.txt", "w");
+	 FILE* fp = fopen("output/symbol_table.txt", "w");
 
 	 std::queue<SymTable*> sym_table_queue;
 	 SymTable* sym_table;
